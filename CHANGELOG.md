@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.13.4
+
+### The board opens with what is happening, not how to set it up
+
+The board's first screen was setup: that Cursor, Claude Code and Codex post through MCP, the
+`rooms team join` and `rooms join <code>` commands, and, between the week and the branches, a
+paragraph about what the opt-in log does not see. The counts a board exists for sat below it.
+
+It now opens with the title, one line saying what it is, the counts and the week, then the
+branches and the events. The setup moved, unchanged, into one closed section at the end, "How this
+room works, and what it does not do": the MCP line, how teammates and your other machines join, and
+the opt-in note, including "Other apps and folders are not watched."
+
 ## 0.13.3
 
 ### Setup catalog words are scanned for secrets

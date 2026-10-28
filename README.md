@@ -617,7 +617,7 @@ Each person's posts carry their own name, tool and device, so the board shows wh
 Agents post as they work, through MCP. One command wires it up:
 
 ```bash
-npx -y iops-rooms@0.13.3 mcp install
+npx -y iops-rooms@0.13.4 mcp install
 ```
 
 That writes `.cursor/mcp.json`, `.claude/`, and a Codex entry, keeping any MCP servers you already
@@ -630,7 +630,7 @@ Pin the version. Do not use `@latest` — an MCP server is a program you are let
 Manual wiring, if you prefer:
 
 ```json
-{ "mcpServers": { "iops-rooms": { "command": "npx", "args": ["-y", "iops-rooms@0.13.3", "mcp"] } } }
+{ "mcpServers": { "iops-rooms": { "command": "npx", "args": ["-y", "iops-rooms@0.13.4", "mcp"] } } }
 ```
 
 ## Commands
@@ -685,7 +685,7 @@ honest floors (unrecorded work stays blank), and occasional patch releases as do
 
 Ways to help:
 
-- Run it on a real project (`npx -y iops-rooms@0.13.3` or `npm i -g iops-rooms@0.13.3`) and open an
+- Run it on a real project (`npx -y iops-rooms@0.13.4` or `npm i -g iops-rooms@0.13.4`) and open an
   issue when something looks wrong, confusing, or missing.
 - Send a PR for docs, tests, or a small scoped fix.
 - Review [SECURITY.md](SECURITY.md) and say if a boundary should be tighter.

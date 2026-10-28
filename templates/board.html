@@ -271,6 +271,39 @@
         color: var(--ink);
         font-weight: 600;
       }
+      /* Everything that is orientation rather than state. It used to open the page and sit in the
+         middle of it; a board's first screen should say what is happening, not how to set it up. */
+      .how {
+        border: 1px solid var(--line);
+        border-radius: var(--r-lg);
+        margin: 0 0 22px;
+        background: var(--bg-soft);
+      }
+      .how > summary {
+        cursor: pointer;
+        padding: 16px 22px;
+        color: var(--ink-2);
+        font-size: 15px;
+        list-style: none;
+      }
+      .how > summary::-webkit-details-marker { display: none; }
+      .how > summary::before {
+        content: "+";
+        display: inline-block;
+        width: 1em;
+        color: var(--ink-3);
+        font-variant-numeric: tabular-nums;
+      }
+      .how[open] > summary::before { content: "\2212"; }
+      .how > summary:hover { color: var(--ink); }
+      .how > summary:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 2px;
+        border-radius: var(--r-lg);
+      }
+      .how-body { padding: 0 22px 6px; }
+      .how-body .lead { font-size: 16px; }
+      .how-body .note { background: none; padding: 0; margin: 0 0 18px; }
       .legend {
         display: flex;
         flex-wrap: wrap;
@@ -1329,9 +1362,7 @@
           <span class="eyebrow">I-Ops · Rooms</span>
           <h1 class="h-display">{{TITLE}}</h1>
           <p class="code">{{CODE}}</p>
-          <p class="lead">Live project room for humans + agents. Other apps and folders are not watched.</p>
-          <p class="lead">Cursor / Claude Code / Codex post via MCP into the same <span class="code" style="font-size:15px">.room</span>.</p>
-          <p class="lead lead-join">{{JOIN}}</p>
+          <p class="lead">Live project room for humans + agents.</p>
           <p class="stamp">created {{CREATED}} · {{BY}}</p>
         </div>
         {{HERO_SIDE}}
@@ -1344,15 +1375,6 @@
     <main class="wrap stage">
       {{WEEK}}
       {{OBSERVED}}
-      <p class="note">
-        <strong>Opt-in log.</strong>
-        Only CLI and MCP posts land here — not ChatGPT, Grok, or Claude in the browser.
-        Join is local <span class="code" style="font-size:13px">.room</span> state on your machines — not an I-Ops account.
-        Other projects: <span class="code" style="font-size: 13px">rooms index --open</span>.
-        This board does not phone home.
-        Static <span class="code" style="font-size:13px">file://</span> stays offline.
-        <span class="code" style="font-size:13px">rooms live</span> serves <span class="code" style="font-size:13px">127.0.0.1</span> only and auto-updates open tabs — still no internet.
-      </p>
       {{BRANCH_PANEL}}
       {{TIMELINE}}
       {{BUILT_BY}}
@@ -1365,6 +1387,22 @@
         <span class="lg" data-tone="system"><span class="dot"></span>system</span>
       </div>
       {{EVENTS}}
+      <details class="how">
+        <summary>How this room works, and what it does not do</summary>
+        <div class="how-body">
+          <p class="lead">Cursor / Claude Code / Codex post via MCP into the same <span class="code" style="font-size:15px">.room</span>. Other apps and folders are not watched.</p>
+          <p class="lead lead-join">{{JOIN}}</p>
+          <p class="note">
+            <strong>Opt-in log.</strong>
+            Only CLI and MCP posts land here — not ChatGPT, Grok, or Claude in the browser.
+            Join is local <span class="code" style="font-size:13px">.room</span> state on your machines — not an I-Ops account.
+            Other projects: <span class="code" style="font-size: 13px">rooms index --open</span>.
+            This board does not phone home.
+            Static <span class="code" style="font-size:13px">file://</span> stays offline.
+            <span class="code" style="font-size:13px">rooms live</span> serves <span class="code" style="font-size:13px">127.0.0.1</span> only and auto-updates open tabs — still no internet.
+          </p>
+        </div>
+      </details>
     </main>
   
     <script data-rooms-graph>
