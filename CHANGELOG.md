@@ -13,6 +13,27 @@ branches and the events. The setup moved, unchanged, into one closed section at 
 room works, and what it does not do": the MCP line, how teammates and your other machines join, and
 the opt-in note, including "Other apps and folders are not watched."
 
+### `rooms branch` counts against the same main as `rooms week`
+
+On a branch, `rooms week` and bare `rooms` counted what the branch adds against `origin/main`, and
+`rooms branch` counted against the local `main`. In a clone whose own `main` had not been pulled,
+the two disagreed about the same branch: 1 commit not in main, and 3. `rooms branch` now uses the
+ref `week` reads, and all three name it, `origin/main` when that is what was read. A base you name,
+`rooms branch main`, is still the one compared. `--json` is unchanged.
+
+### The floor sentence no longer says Cursor and Copilot write no trailer
+
+Every report ends with why "no agent recorded" is not "no agent used". It said Cursor and Copilot
+often write no Co-Authored-By trailer, while this repository's own history has a commit with a
+Cursor trailer. It now says what holds for every tool: whether an agent writes one depends on the
+tool, its mode and its settings. The README adds that Claude Code's can be switched off
+(`attribution.commit`).
+
+### The README no longer gives a size
+
+It said "you can read all 4,000 lines of it". The tracked JavaScript is about eight times that. It
+now gives no size, and says only what stays true: it stands on its own and all of it is here to read.
+
 ## 0.13.3
 
 ### Setup catalog words are scanned for secrets

@@ -328,7 +328,7 @@ export async function refreshBoard(projectDir) {
     // On another branch, what it adds: the same sentence `rooms week` ends with.
     if (week.ok && reading?.away) {
       const mine = await buildReport(projectDir, { range: `${reading.ref}..HEAD` });
-      if (mine.ok) away = { branch: reading.current, base: reading.base, report: mine };
+      if (mine.ok) away = { branch: reading.current, base: reading.base, ref: reading.label, report: mine };
     }
     const { readActivity } = await import("./activity.js");
     activity = await readActivity(projectDir);

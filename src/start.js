@@ -40,11 +40,11 @@ export async function startScreen(cwd) {
     const where = snap.current === "HEAD" ? "a detached HEAD" : snap.current || "no branch yet";
     if (hist.away) {
       const n = await g.commitsNotIn(dir, hist.ref);
-      out.push(`Rooms · ${name}, on ${where} (${n} commit${n === 1 ? "" : "s"} not in ${hist.base} yet)\n\n`);
+      out.push(`Rooms · ${name}, on ${where} (${n} commit${n === 1 ? "" : "s"} not in ${hist.label} yet)\n\n`);
     } else {
       out.push(`Rooms · ${name}, on ${where}\n\n`);
     }
-    out.push(row("rooms week", hist.away ? `who built it this week, and which AI helped, read from ${hist.base}` : "who built it this week, and which AI helped"));
+    out.push(row("rooms week", hist.away ? `who built it this week, and which AI helped, read from ${hist.label}` : "who built it this week, and which AI helped"));
     out.push(row("rooms episode", "session → edits → packages → commits on this machine"));
     if (hist.away) out.push(row("rooms branch", "what this branch adds, and which AI helped"));
     out.push(row("rooms open", "the board: commits, people, agents and branches"));

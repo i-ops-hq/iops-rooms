@@ -1897,7 +1897,7 @@ export async function writeBoard(boardPath, meta, events, opts = {}) {
   const delta = week ? rep.weekOverWeek(week, opts.prior) : null;
   const weekView = week && {
     // On another branch the week is the default branch's, and says so (store.js refreshBoard).
-    window: opts.away ? `${opts.away.base} · Last 7 days` : "Last 7 days",
+    window: opts.away ? `${opts.away.ref || opts.away.base} · Last 7 days` : "Last 7 days",
     away: opts.away ? rep.awaySentence(opts.away) : "",
     seen: week.seen,
     insertions: week.insertions,

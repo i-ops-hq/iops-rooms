@@ -123,6 +123,38 @@ test("it reads origin's copy of main, which fetch keeps current, over a local ma
   });
 });
 
+test("week, branch and bare rooms count a branch against the same main, and name it", async () => {
+  await scratch(async (dir) => {
+    const origin = join(dir, "origin.git");
+    const mine = join(dir, "mine");
+    const theirs = join(dir, "theirs");
+    await exec("git", ["init", "-q", "--bare", "-b", "main", origin]);
+    await exec("git", ["clone", "-q", origin, mine]);
+    await commit(mine, "a.txt", "a");
+    await git(mine, "push", "-q", "-u", "origin", "main");
+    await exec("git", ["clone", "-q", origin, theirs]);
+    await commit(theirs, "b.txt", "b");
+    await commit(theirs, "c.txt", "c");
+    await git(theirs, "push", "-q", "origin", "main");
+    // A branch started from what was fetched, in a clone whose own main was never pulled.
+    await git(mine, "fetch", "-q");
+    await git(mine, "switch", "-q", "-c", "feature/z", "origin/main");
+    await commit(mine, "d.txt", "d");
+
+    const week = await run(mine, ["week"]);
+    assert.equal(week.code, 0, week.err);
+    assert.match(week.out, /This checkout is on feature\/z: 1 commit not in origin\/main yet/);
+    const branch = await run(mine, ["branch"]);
+    assert.equal(branch.code, 0, branch.err);
+    assert.match(branch.out, /^feature\/z · not in origin\/main\n1 commit · /, "not the 3 a stale local main would add");
+    const start = await run(mine, []);
+    assert.match(start.out, /^Rooms · origin, on feature\/z \(1 commit not in origin\/main yet\)\n/);
+    // A base the person names is the one compared, and the output says which.
+    const named = await run(mine, ["branch", "main"]);
+    assert.match(named.out, /^feature\/z · not in main\n3 commits · /);
+  });
+});
+
 test("--json says which history it read and what the branch adds, and nothing extra on main", async () => {
   await scratch(async (dir) => {
     const web = join(dir, "web");

@@ -5,8 +5,8 @@
 // server, a browser or an account — they read git and print.
 //
 // One rule runs through all of it: **"no agent recorded" is a first-class number, not a leftover
-// slice.** A plain commit is not evidence that no agent was used; Cursor and Copilot often write no
-// trailer at all. Every figure here is a floor, and the output says so rather than letting a reader
+// slice.** A plain commit is not evidence that no agent was used; whether an agent writes a trailer
+// depends on the tool, its mode and its settings. Every figure here is a floor, and the output says so rather than letting a reader
 // mistake it for a measurement of how much AI wrote their code.
 
 import { readCommits, rollUpAgents, rollUpContributors, sinceArg } from "./git-history.js";
@@ -336,8 +336,9 @@ export function reportToJson(report, { name = "", window = "", checkout = null, 
 
 /** The sentence that has to travel with every percentage on every surface. */
 export const FLOOR_NOTE =
-  '"no agent recorded" is not "no agent used". Cursor and Copilot often write no ' +
-  "Co-Authored-By trailer, so a plain commit only means none was recorded. Every share here is a floor.";
+  '"no agent recorded" is not "no agent used". Whether an agent writes a Co-Authored-By trailer ' +
+  "depends on the tool, its mode and its settings, so a plain commit only means none was recorded. " +
+  "Every share here is a floor.";
 
 const BAR_W = 22;
 function bar(pct) {
@@ -421,7 +422,7 @@ export function finding(report) {
     .filter((row) => Number(row.commits) > 0 && !skip.has(row.id))
     .sort((a, b) => b.commits - a.commits);
   if (!report.seen) return "";
-  // The majority case, and the one the sentence above does not reach: Cursor and Copilot write no
+  // The majority case, and the one the sentence above does not reach: many agents write no
   // trailer, so a first-time reader of a normal repository got the old dashboard and no finding.
   // The gap IS the finding, and it is a better one — a statistic about somebody else's tool is
   // less interesting than a hole in your own record. Worded so it says what was read and nothing
@@ -561,9 +562,11 @@ export function formatAway(away) {
 /** The same sentence, unwrapped, for the board: it says what the terminal says. */
 export function awaySentence(away) {
   const n = away.report.seen;
-  if (!n) return `This checkout is on ${away.branch}, which has no commits ${away.base} lacks.`;
+  // The ref it was counted against, origin/main when that is what was read, so it can be checked.
+  const base = away.ref || away.base;
+  if (!n) return `This checkout is on ${away.branch}, which has no commits ${base} lacks.`;
   const mix = away.report.rows.filter((r) => r.commits).map((r) => `${r.label} ${r.commits}`).join(", ");
-  return `This checkout is on ${away.branch}: ${n} commit${n === 1 ? "" : "s"} not in ${away.base} yet (${mix}). rooms branch shows them.`;
+  return `This checkout is on ${away.branch}: ${n} commit${n === 1 ? "" : "s"} not in ${base} yet (${mix}). rooms branch shows them.`;
 }
 
 /** The same, as data for `--json`: the branch read, and what the checkout's own branch adds. */

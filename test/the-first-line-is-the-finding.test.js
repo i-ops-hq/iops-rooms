@@ -71,7 +71,7 @@ test("a second agent is named rather than folded into the first", async () => {
 });
 
 test("nothing recorded is the finding for most repositories, so it is said too", async () => {
-  // Cursor and Copilot write no trailer, so this is the majority of first runs. The old behaviour
+  // Many agents write no trailer, so this is the majority of first runs. The old behaviour
   // put the dashboard back and said nothing, at exactly the moment a reader decides whether the
   // tool told them anything.
   await repo(async ({ dir, commit }) => {
