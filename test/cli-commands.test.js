@@ -12,13 +12,14 @@
 // `live` is spawned with ROOMS_NO_OPEN and killed, because its success path blocks forever by
 // design. `open` is spawned the same way so it does not launch a browser on a runner.
 
-import { mkdtemp, rm, mkdir, writeFile, readFile } from "node:fs/promises";
+import { mkdtemp, mkdir, writeFile, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import test from "node:test";
 import assert from "node:assert/strict";
+import { removeTemp } from "./temp-dir.js";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const cli = join(root, "src", "cli.js");
@@ -55,7 +56,7 @@ async function withRoom(fn, { init = true } = {}) {
     if (init) await run(dir, ["init", "--name", "cmds"]);
     await fn(dir);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 }
 
@@ -135,7 +136,7 @@ test("bare auth defaults to status; an unrecognised subcommand is refused", asyn
       assert.match(bogus.err, /github/);
       assert.match(bogus.err, /gitlab/);
     } finally {
-      await rm(home, { recursive: true, force: true });
+      await removeTemp(home);
     }
   });
 });
@@ -148,7 +149,7 @@ test("auth status reports unlinked without needing the network", async () => {
       assert.equal(r.code, 0, r.err);
       assert.match(r.out + r.err, /not linked|unlinked|no identity|—/i);
     } finally {
-      await rm(home, { recursive: true, force: true });
+      await removeTemp(home);
     }
   });
 });
@@ -259,7 +260,7 @@ test("index scans and writes a page without touching the real home", async () =>
       assert.ok(page.length > 100, "a page was written");
       assert.doesNotMatch(page, /\{\{/, "template fully substituted");
     } finally {
-      await rm(home, { recursive: true, force: true });
+      await removeTemp(home);
     }
   });
 });
@@ -314,7 +315,11 @@ test("live binds localhost, serves the board, and stops when killed", async () =
           } catch {
             /* already gone */
           }
-          resolve();
+          // A kill sent is not a process gone. On Windows the child's handles, its cwd inside the
+          // temp directory included, outlast the call, and resolving here let the cleanup race them
+          // (issue #19). Wait for close as well, still bounded, so a process that ignores even this
+          // cannot hang the suite; the retrying cleanup after it covers what is left.
+          setTimeout(resolve, 3000);
         }, 3000);
         child.on("close", () => {
           clearTimeout(force);

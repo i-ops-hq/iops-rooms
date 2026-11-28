@@ -5,10 +5,11 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readClaudeCode, scrubMcpServers, scrubSettings, selectItems } from "../src/setup/claude-code.js";
+import { removeTemp } from "./temp-dir.js";
 
 async function put(path, text) {
   await mkdir(join(path, ".."), { recursive: true });
@@ -62,7 +63,7 @@ async function planted(fn) {
     }));
     await fn({ dir, home, project, config, env: { CLAUDE_CONFIG_DIR: config } });
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 }
 

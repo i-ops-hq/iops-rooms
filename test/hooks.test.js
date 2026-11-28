@@ -1,4 +1,4 @@
-import { mkdtemp, rm, readFile, writeFile, access } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile, access } from "node:fs/promises";
 import { constants } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -9,6 +9,7 @@ import { dirname } from "node:path";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { initRoom, readEvents } from "../src/store.js";
+import { removeTemp } from "./temp-dir.js";
 import {
   generatePostCommitHook,
   generatePostCheckoutHook,
@@ -106,7 +107,7 @@ test("install writes hooks; commit triggers post", async () => {
       () => access(join(dir, ".git", "hooks", "post-commit"), constants.F_OK),
     );
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });
 
@@ -128,6 +129,6 @@ test("install refuses foreign hook without --force", async () => {
       /Refusing to overwrite/,
     );
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });

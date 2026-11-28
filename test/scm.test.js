@@ -7,13 +7,14 @@
 // pure. What is deliberately NOT tested here is a live `gh` call: that would pass or fail on the
 // machine's auth state rather than on this code, which is the opposite of a test.
 
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { scmStatus, formatScmStatus } from "../src/scm.js";
+import { removeTemp } from "./temp-dir.js";
 
 async function withRepo(fn) {
   const dir = await mkdtemp(join(tmpdir(), "iops-rooms-scm-"));
@@ -21,7 +22,7 @@ async function withRepo(fn) {
   try {
     await fn(dir);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 }
 
@@ -56,7 +57,7 @@ test("without gh on PATH it degrades cleanly and still answers from local git", 
       assert.ok("localBranches" in s, "local git must still be reported when gh is absent");
     } finally {
       process.env.PATH = realPath;
-      await rm(empty, { recursive: true, force: true });
+      await removeTemp(empty);
     }
   });
 });

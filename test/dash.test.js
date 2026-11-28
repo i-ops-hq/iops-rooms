@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { request } from "node:http";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
@@ -13,6 +13,7 @@ import { buildLocalProjection, buildTeamProjection } from "../src/dash-projectio
 import { appendActivity } from "../src/activity.js";
 import { initRoom } from "../src/store.js";
 import { scratch, teamOfTwo, git } from "./team-helpers.js";
+import { removeTemp } from "./temp-dir.js";
 
 async function withProject(fn) {
   const dir = await mkdtemp(join(tmpdir(), "iops-rooms-dash-"));
@@ -26,7 +27,7 @@ async function withProject(fn) {
     await initRoom({ cwd: dir, name: "dash" });
     await fn(dir);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 }
 

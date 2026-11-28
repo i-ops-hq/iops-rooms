@@ -4,7 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { access, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { access, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,6 +21,7 @@ import {
   applyCursorHooks,
 } from "../src/agent-hooks.js";
 import { packagesFromNpmLock, packageRollupFromActivity } from "../src/packages.js";
+import { removeTemp } from "./temp-dir.js";
 
 const exec = promisify(execFile);
 const cli = join(fileURLToPath(new URL("..", import.meta.url)), "src", "cli.js");
@@ -33,7 +34,7 @@ async function scratch(fn) {
   try {
     await fn(dir);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 }
 

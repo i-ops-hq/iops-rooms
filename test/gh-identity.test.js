@@ -12,12 +12,13 @@
 // `exec` is injected throughout, so these never depend on whether the machine running them has gh
 // installed or is logged in — which would make them a test of the runner rather than of this code.
 
-import { mkdtemp, rm, readFile } from "node:fs/promises";
+import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { authGithubCli, authStatus, identityFilePath } from "../src/identity.js";
+import { removeTemp } from "./temp-dir.js";
 
 async function withRoomsHome(fn) {
   const home = await mkdtemp(join(tmpdir(), "iops-rooms-gh-"));
@@ -28,7 +29,7 @@ async function withRoomsHome(fn) {
   } finally {
     if (prev === undefined) delete process.env.ROOMS_HOME;
     else process.env.ROOMS_HOME = prev;
-    await rm(home, { recursive: true, force: true });
+    await removeTemp(home);
   }
 }
 

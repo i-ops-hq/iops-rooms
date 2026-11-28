@@ -8,11 +8,12 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { renderHeroFacts, renderHeroSide, shortSince, writeBoard } from "../src/board.js";
 import { sanitizeRemote } from "../src/git-info.js";
+import { removeTemp } from "./temp-dir.js";
 
 const NOW = Date.parse("2026-09-07T12:00:00.000Z");
 const ago = (ms) => NOW - ms;
@@ -229,8 +230,8 @@ test("writing a board never mints an identity", async () => {
   } finally {
     if (prev === undefined) delete process.env.ROOMS_HOME;
     else process.env.ROOMS_HOME = prev;
-    await rm(home, { recursive: true, force: true });
-    await rm(project, { recursive: true, force: true });
+    await removeTemp(home);
+    await removeTemp(project);
   }
 });
 

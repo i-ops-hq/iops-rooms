@@ -15,6 +15,7 @@ import { platform, tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
+import { removeTemp } from "./temp-dir.js";
 import {
   defaultFolder,
   linuxDesktop,
@@ -40,7 +41,7 @@ async function scratch(fn) {
   try {
     await fn(dir);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 }
 

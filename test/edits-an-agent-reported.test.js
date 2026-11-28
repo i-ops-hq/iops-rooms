@@ -16,6 +16,7 @@ import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 import { applyClaudeHooks, fromClaudeCode, planClaudeHooks } from "../src/agent-hooks.js";
 import { editedByFor } from "../src/activity.js";
+import { removeTemp } from "./temp-dir.js";
 
 const exec = promisify(execFile);
 const cli = join(fileURLToPath(new URL("..", import.meta.url)), "src", "cli.js");
@@ -28,7 +29,7 @@ async function scratch(fn) {
   try {
     await fn(dir);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 }
 

@@ -8,11 +8,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFile, spawn } from "node:child_process";
-import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
+import { removeTemp } from "./temp-dir.js";
 import {
   buildReport,
   compact,
@@ -46,7 +47,7 @@ async function repo(fn) {
     };
     await fn({ dir, commit });
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 }
 
@@ -222,7 +223,7 @@ test("outside a repo they say so and exit non-zero, rather than printing zeroes"
     assert.match(r.stderr, /not a git checkout/);
     assert.match(r.stderr, /inside a repository/, "and what to do about it");
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });
 

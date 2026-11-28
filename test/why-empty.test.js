@@ -11,7 +11,7 @@
 // here, because attribution comes from the agent and this tool must not manufacture what it
 // measures.
 
-import { mkdtemp, rm, writeFile, mkdir } from "node:fs/promises";
+import { mkdtemp, writeFile, mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFile } from "node:child_process";
@@ -20,6 +20,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { whyNothingRecorded } from "../src/agent-config.js";
 import { buildReport, formatWhyEmpty, formatWeek } from "../src/report.js";
+import { removeTemp } from "./temp-dir.js";
 
 const run = promisify(execFile);
 const CLAUDE = "Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>";
@@ -40,7 +41,7 @@ async function repo(files, fn, { trailer = "" } = {}) {
   try {
     await fn(dir);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 }
 

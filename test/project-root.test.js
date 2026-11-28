@@ -8,13 +8,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFile, spawn } from "node:child_process";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 import { resolveProjectRoot } from "../src/git-info.js";
 import { findRoomDir } from "../src/store.js";
+import { removeTemp } from "./temp-dir.js";
 
 const exec = promisify(execFile);
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -51,7 +52,7 @@ async function project(fn) {
     const top = (await exec("git", ["rev-parse", "--show-toplevel"], { cwd: base })).stdout.trim();
     await fn({ base, top, deep: join(base, "src", "api") });
   } finally {
-    await rm(base, { recursive: true, force: true });
+    await removeTemp(base);
   }
 }
 
@@ -79,7 +80,7 @@ test("a folder with no repo is its own project, rather than an error", async () 
     // Not every project is a checkout, and a room in a plain folder is a supported thing.
     assert.equal(await resolveProjectRoot(dir), dir);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });
 

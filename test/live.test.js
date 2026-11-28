@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { initRoom, postNote } from "../src/store.js";
 import { request as httpRequest } from "node:http";
 import { LIVE_HOST, hostIsLocal, startLiveBoard } from "../src/live.js";
+import { removeTemp } from "./temp-dir.js";
 
 async function tmp() {
   return mkdtemp(join(tmpdir(), "iops-rooms-live-"));
@@ -38,7 +39,7 @@ test("live board binds 127.0.0.1 and reflects a new post", async () => {
     assert.doesNotMatch(html, /https?:\/\/(?!127\.0\.0\.1)/);
   } finally {
     if (live) await live.close();
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });
 
@@ -58,7 +59,7 @@ test("--port 0 binds a free port, not the default", async () => {
       await a.close();
     }
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });
 
@@ -93,7 +94,7 @@ async function withLiveBoard(fn) {
     await fn({ url: live.url, port: live.port });
   } finally {
     if (live) await live.close();
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 }
 

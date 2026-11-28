@@ -10,11 +10,12 @@
 // ROOMS_DEVICE_ID names a MACHINE, which is not an identity claim, so it signs normally and the
 // event records deviceAsserted so the board can distinguish the checked half from the asserted one.
 
-import { mkdtemp, rm, mkdir, writeFile, readFile } from "node:fs/promises";
+import { mkdtemp, mkdir, writeFile, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import assert from "node:assert/strict";
+import { removeTemp } from "./temp-dir.js";
 import {
   installFixtureIdentity,
   loadIdentity,
@@ -38,7 +39,7 @@ async function withRoomsHome(fn) {
       if (prev[k] === undefined) delete process.env[k];
       else process.env[k] = prev[k];
     }
-    await rm(home, { recursive: true, force: true });
+    await removeTemp(home);
   }
 }
 

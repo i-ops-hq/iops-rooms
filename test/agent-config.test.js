@@ -9,7 +9,7 @@
 // Two properties matter more than the reading itself, and most of this file is about them:
 // the contents are never read, and a config file is never allowed to read as a commit.
 
-import { mkdtemp, rm, writeFile, mkdir, readFile } from "node:fs/promises";
+import { mkdtemp, writeFile, mkdir, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFile } from "node:child_process";
@@ -18,6 +18,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readAgentConfig, CONFIG_NOTE } from "../src/agent-config.js";
 import { buildReport, formatConfig, formatWeek } from "../src/report.js";
+import { removeTemp } from "./temp-dir.js";
 
 const run = promisify(execFile);
 
@@ -43,7 +44,7 @@ async function repo(files, fn, { commit = true } = {}) {
   try {
     await fn({ dir, git });
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 }
 
@@ -121,7 +122,7 @@ test("somewhere that is not a git checkout says so rather than answering", async
     assert.equal(found.ok, false);
     assert.match(found.note, /git/);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });
 

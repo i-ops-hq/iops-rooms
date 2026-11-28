@@ -1,4 +1,4 @@
-import { mkdtemp, rm, mkdir, writeFile, readFile } from "node:fs/promises";
+import { mkdtemp, mkdir, writeFile, readFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname, basename } from "node:path";
@@ -8,6 +8,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { initRoom, postNote } from "../src/store.js";
 import { runDoctor } from "../src/doctor.js";
+import { removeTemp } from "./temp-dir.js";
 import {
   installMcp,
   mergeMcpConfig,
@@ -107,7 +108,7 @@ test("installMcp writes Cursor + Claude + Codex and copies skills", async () => 
     const cskill = await readFile(join(dir, ".claude", "skills", "rooms", "SKILL.md"), "utf8");
     assert.match(cskill, /Rooms by I-Ops/);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });
 
@@ -133,7 +134,7 @@ test("installMcp merges without wiping other servers", async () => {
       new RegExp(`iops-rooms@${PKG_VERSION.replace(/\./g, "\\.")}`),
     );
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });
 
@@ -149,7 +150,7 @@ test("cli: rooms mcp install creates mcp.json", async () => {
     const body = JSON.parse(await readFile(join(dir, ".cursor", "mcp.json"), "utf8"));
     assert.equal(body.mcpServers["iops-rooms"].command, "npx");
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });
 
@@ -164,7 +165,7 @@ test("cli: rooms init --mcp installs MCP after init", async () => {
     assert.ok(body.mcpServers["iops-rooms"]);
     assert.ok(JSON.parse(await readFile(join(dir, ".mcp.json"), "utf8")).mcpServers["iops-rooms"]);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });
 
@@ -179,7 +180,7 @@ test("init without --name uses folder basename", async () => {
     assert.equal(out.code, 0, out.stderr);
     assert.match(out.stdout, /already/);
   } finally {
-    await rm(parent, { recursive: true, force: true });
+    await removeTemp(parent);
   }
 });
 
@@ -207,7 +208,7 @@ test("doctor: WARN mcp before install, OK after", async () => {
     assert.equal(cliAfter.code, 0);
     assert.match(cliAfter.stdout, /OK\s+mcp/);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });
 
@@ -219,6 +220,6 @@ test("help lists mcp install", async () => {
     assert.match(out.stdout, /rooms mcp install/);
     assert.match(out.stdout, /rooms init .*--mcp/);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });

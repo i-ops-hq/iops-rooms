@@ -1,10 +1,11 @@
-import { mkdtemp, rm, mkdir, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { initRoom, postNote, readEvents, roomPaths } from "../src/store.js";
+import { removeTemp } from "./temp-dir.js";
 
 async function tmp() {
   return mkdtemp(join(tmpdir(), "iops-rooms-branch-"));
@@ -37,7 +38,7 @@ test("posts stamp branch from ROOMS_BRANCH and board shows it", async () => {
   } finally {
     if (prev === undefined) delete process.env.ROOMS_BRANCH;
     else process.env.ROOMS_BRANCH = prev;
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });
 
@@ -61,6 +62,6 @@ test("git checkout branch is stamped when ROOMS_BRANCH unset", async () => {
   } finally {
     if (prev === undefined) delete process.env.ROOMS_BRANCH;
     else process.env.ROOMS_BRANCH = prev;
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });

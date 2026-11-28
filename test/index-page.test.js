@@ -8,13 +8,14 @@
 // It also writes to homedir() directly rather than through roomsHomeDir(), so ROOMS_HOME does not
 // redirect it and these tests move HOME instead.
 
-import { mkdtemp, rm, readFile } from "node:fs/promises";
+import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { indexPath, writeIndex } from "../src/index-page.js";
 import { syncHint } from "../src/sync-hint.js";
+import { removeTemp } from "./temp-dir.js";
 
 async function withHome(fn) {
   const home = await mkdtemp(join(tmpdir(), "iops-rooms-home-"));
@@ -30,7 +31,7 @@ async function withHome(fn) {
       if (prev[k] === undefined) delete process.env[k];
       else process.env[k] = prev[k];
     }
-    await rm(home, { recursive: true, force: true });
+    await removeTemp(home);
   }
 }
 

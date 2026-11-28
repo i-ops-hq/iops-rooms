@@ -2,7 +2,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, rm, readFile } from "node:fs/promises";
+import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -14,6 +14,7 @@ import {
   readCompanionState,
 } from "../src/companion.js";
 import { notify } from "../src/companion-notify.js";
+import { removeTemp } from "./temp-dir.js";
 
 test("planNotifications dedupes and collapses after a long pause", () => {
   const prev = {
@@ -94,6 +95,6 @@ test("companion state round-trips under ROOMS_HOME", async () => {
   } finally {
     if (prev === undefined) delete process.env.ROOMS_HOME;
     else process.env.ROOMS_HOME = prev;
-    await rm(home, { recursive: true, force: true });
+    await removeTemp(home);
   }
 });

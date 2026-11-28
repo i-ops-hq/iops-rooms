@@ -14,11 +14,12 @@
 // git cannot know appends commute. And board.html is a 64 KB GENERATED file that was being
 // committed, guaranteeing a second conflict for no benefit.
 
-import { mkdtemp, rm, readFile, writeFile, mkdir } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile, mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import assert from "node:assert/strict";
+import { removeTemp } from "./temp-dir.js";
 import {
   initRoom,
   postNote,
@@ -33,7 +34,7 @@ async function project(fn) {
   try {
     await fn(dir);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 }
 
