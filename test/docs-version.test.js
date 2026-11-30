@@ -36,6 +36,10 @@ const DOCS = [
 const PINNED = /iops-rooms@(\d+\.\d+\.\d+)/g;
 const GH_REPO = /github\.com\/([A-Za-z0-9._-]+\/[A-Za-z0-9._-]+)/g;
 
+//: Our other published repositories, which the docs may legitimately point at. Named one by one so
+//: that a typo in one of them is still caught: a pattern that admitted them would admit the typos.
+const SIBLINGS = new Set(["assurance", "iops-rollcall", ".github"]);
+
 async function readPkg() {
   return JSON.parse(await readFile(join(root, "package.json"), "utf8"));
 }
@@ -66,11 +70,24 @@ test("docs point at the repo package.json declares, not a near-miss org", async 
     const text = await readFile(join(root, rel), "utf8");
     for (const m of text.matchAll(GH_REPO)) {
       const slug = m[1].replace(/\.git$/, "");
-      // Other orgs are fine to cite; a near-miss of our own name is what this catches.
+      // Other orgs are fine to cite; a near-miss of our own name is what this catches. Under our
+      // own owner the allowed set is this repository plus the siblings named in SIBLINGS, so a
+      // front page may point at another of our products while `i-ops-hq/iops-roooms` still fails.
+      //
+      // Written as an allowlist rather than a looser pattern on purpose. The first attempt split
+      // the rule into "near-miss owner" and "near-miss repo" and tested the second with
+      // `repo.startsWith("iops-rooms")` -- which `iops-roooms` does not, so the typo this test
+      // exists for sailed through a check that still read as strict. A pattern and the belief
+      // behind it fail together; a named set cannot.
       const [owner, repo] = slug.split("/");
       const [okOwner, okRepo] = expected.split("/");
-      const looksLikeUs = owner.startsWith("i-ops") || repo.startsWith("iops-rooms") || repo === "rooms";
-      if (looksLikeUs && (owner !== okOwner || repo !== okRepo)) {
+      // `/i-?ops/` rather than `startsWith("i-ops")`: the owner is written both ways across our
+      // own packages (`i-ops-hq` the org, `iops-rooms` the package), so a typo that drops the
+      // hyphen -- `iops-hq/assurance` -- read as somebody else's org entirely and sailed through.
+      // That hole predates the allowlist; it is fixed here because this is the line that owns it.
+      const ours = /i-?ops/i.test(owner) || repo.startsWith("iops-") || repo === "rooms";
+      const allowed = owner === okOwner && (repo === okRepo || SIBLINGS.has(repo));
+      if (ours && !allowed) {
         wrong.push(`${rel}:${lineOf(text, m.index)} says ${slug}, package.json says ${expected}`);
       }
     }
