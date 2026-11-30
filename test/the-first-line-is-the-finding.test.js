@@ -11,12 +11,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 
 import { buildReport, formatWeek } from "../src/report.js";
+import { removeTemp } from "./temp-dir.js";
 
 const exec = promisify(execFile);
 const IDENT = ["-c", "user.email=t@example.com", "-c", "user.name=T", "-c", "commit.gpgsign=false"];
@@ -35,7 +36,7 @@ async function repo(fn) {
     };
     await fn({ dir, commit, git: (args) => git(dir, args) });
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 }
 

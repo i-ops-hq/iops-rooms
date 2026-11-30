@@ -4,7 +4,7 @@
 // built with either has this history before it has ever heard of Rooms. A commit with no trailer is
 // the person's own, not an unknown.
 
-import { mkdtemp, rm, writeFile, mkdir } from "node:fs/promises";
+import { mkdtemp, writeFile, mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFile } from "node:child_process";
@@ -20,6 +20,7 @@ import {
   rollUpContributors,
 } from "../src/git-history.js";
 import { renderBuiltBy } from "../src/board.js";
+import { removeTemp } from "./temp-dir.js";
 
 const run = promisify(execFile);
 
@@ -36,7 +37,7 @@ async function repo(fn) {
   try {
     await fn({ dir, git, commit });
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 }
 
@@ -136,7 +137,7 @@ test("a folder that is not a checkout is not an error, it just has no history", 
     assert.equal(r.ok, false);
     assert.deepEqual(r.commits, []);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });
 
@@ -347,7 +348,7 @@ test("a room with git but no commits renders no panel rather than an empty one",
     await run("git", ["init", "-q", "-b", "main", "."], { cwd: dir });
     assert.equal(renderBuiltBy(await readHistoryGraph(dir)), "");
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });
 

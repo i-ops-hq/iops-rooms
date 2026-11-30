@@ -10,13 +10,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFile, spawn } from "node:child_process";
-import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { access, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 import { agentFromEnv } from "../src/agent-markers.js";
 import { quietWindow } from "../src/report.js";
+import { removeTemp } from "./temp-dir.js";
 
 const exec = promisify(execFile);
 const cli = join(fileURLToPath(new URL("..", import.meta.url)), "src", "cli.js");
@@ -29,7 +30,7 @@ async function scratch(fn) {
   try {
     await fn(dir);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 }
 

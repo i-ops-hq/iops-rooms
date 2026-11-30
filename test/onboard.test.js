@@ -13,6 +13,7 @@ import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { offerGithubLink, shouldOfferGithubLink } from "../src/onboard.js";
 import { identityFilePath, installFixtureIdentity, roomsHomeDir } from "../src/identity.js";
+import { removeTemp } from "./temp-dir.js";
 
 /** A stream pair readline will talk to, with isTTY forced either way. */
 function tty(isTTY = true, typed = "") {
@@ -45,7 +46,7 @@ async function withHome(fn) {
     if (prev === undefined) delete process.env.ROOMS_HOME;
     else process.env.ROOMS_HOME = prev;
     if (prevNoOpen !== undefined) process.env.ROOMS_NO_OPEN = prevNoOpen;
-    await rm(home, { recursive: true, force: true });
+    await removeTemp(home);
   }
 }
 

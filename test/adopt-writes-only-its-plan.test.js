@@ -7,12 +7,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { buildManifest } from "../src/setup/manifest.js";
 import { applyAdoption, planAdoption, readAdoptions, rollBack } from "../src/setup/adopt.js";
+import { removeTemp } from "./temp-dir.js";
 
 const exec = promisify(execFile);
 
@@ -24,7 +25,7 @@ async function place(fn, { projectName = "web" } = {}) {
   try {
     await fn({ dir, project, config: join(dir, "claude"), home: join(dir, "home"), backupsDir: join(dir, "backups") });
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 }
 

@@ -9,13 +9,14 @@
 // six words with the detail dropped, and that was only visible by driving the server over stdio.
 // Importing the handlers would have shown a perfectly good error message and proved nothing.
 
-import { mkdtemp, rm, mkdir, writeFile, readFile } from "node:fs/promises";
+import { mkdtemp, mkdir, writeFile, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import assert from "node:assert/strict";
+import { removeTemp } from "./temp-dir.js";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const server = join(root, "src", "mcp.js");
@@ -127,7 +128,7 @@ async function withProject(fn, { room = true } = {}) {
     await fn({ project, client });
   } finally {
     await client.close();
-    await rm(base, { recursive: true, force: true });
+    await removeTemp(base);
   }
 }
 
@@ -208,7 +209,7 @@ test("Content-Length framing is accepted, not only newline-delimited", async () 
     // server to exit before cleaning up rather than racing it.
     child.stdin.end();
     await new Promise((r) => child.on("close", r));
-    await rm(base, { recursive: true, force: true });
+    await removeTemp(base);
   }
 });
 

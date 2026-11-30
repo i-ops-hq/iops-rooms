@@ -1,8 +1,9 @@
-import { mkdtemp, rm, readFile, writeFile, mkdir } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile, mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import assert from "node:assert/strict";
+import { removeTemp } from "./temp-dir.js";
 import {
   writeBoard,
   buildTimelineModel,
@@ -162,7 +163,7 @@ test("board HTML includes timeline lane markers and initials", async () => {
     assert.match(html, /data-rooms-live/);
   } finally {
     delete process.env.ROOMS_BRANCH;
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });
 
@@ -222,7 +223,7 @@ test("timeline tip carries post/diff counts and keeps verify quiet by default", 
     assert.doesNotMatch(html, /class="verify-badge"[^>]*>unverified</);
     assert.doesNotMatch(html, /class="tl-avatar"[^>]*data-verify="unverified"/);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });
 
@@ -333,6 +334,6 @@ test("agents strip and tip expose green/gray active·idle from events only", asy
     assert.equal(model.toolPresence.cursor.state, "active");
     assert.equal(model.toolPresence.cli.state, "idle");
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });

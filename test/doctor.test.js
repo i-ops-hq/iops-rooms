@@ -1,4 +1,4 @@
-import { mkdtemp, rm, mkdir, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
@@ -8,6 +8,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { initRoom, postNote } from "../src/store.js";
 import { runDoctor } from "../src/doctor.js";
+import { removeTemp } from "./temp-dir.js";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const cli = join(root, "src", "cli.js");
@@ -46,7 +47,7 @@ test("doctor: missing room → unhealthy (exit 1)", async () => {
     assert.equal(cliOut.code, 1);
     assert.match(cliOut.stdout, /FAIL\s+room/);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });
 
@@ -69,7 +70,7 @@ test("doctor: empty / near-empty room → WARN + exit 2", async () => {
     assert.equal(cliOut.code, 2);
     assert.match(cliOut.stdout, /empty/i);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });
 
@@ -101,7 +102,7 @@ test("doctor: room with posts → healthy (exit 0)", async () => {
     const cliOut = await runCli(dir, ["doctor"]);
     assert.equal(cliOut.code, 0);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });
 
@@ -128,6 +129,6 @@ test("a repo with commits and no posts is healthy — git history IS the board",
     assert.match(board.detail, /2 commits of git history · 0 room posts/);
     assert.doesNotMatch(report.format(), /nothing for the board to show/);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });

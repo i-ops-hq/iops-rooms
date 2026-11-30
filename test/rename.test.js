@@ -1,9 +1,10 @@
-import { mkdtemp, rm, readFile } from "node:fs/promises";
+import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { initRoom, renameRoom, roomPaths } from "../src/store.js";
+import { removeTemp } from "./temp-dir.js";
 
 test("renameRoom updates display name and board hero", async () => {
   const dir = await mkdtemp(join(tmpdir(), "rooms-rename-"));
@@ -19,6 +20,6 @@ test("renameRoom updates display name and board hero", async () => {
     assert.doesNotMatch(html, />dogfood</);
     assert.doesNotMatch(html, /Rooms · dogfood/);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });

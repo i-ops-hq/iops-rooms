@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -12,6 +12,7 @@ import {
   roomPaths,
 } from "../src/store.js";
 import { readFile } from "node:fs/promises";
+import { removeTemp } from "./temp-dir.js";
 
 async function tmp() {
   return mkdtemp(join(tmpdir(), "iops-rooms-sync-"));
@@ -40,9 +41,9 @@ test("sync-merge unions events by id across devices", async () => {
     assert.match(html, /from device B/);
   } finally {
     delete process.env.ROOMS_BRANCH;
-    await rm(a, { recursive: true, force: true });
-    await rm(b, { recursive: true, force: true });
-    await rm(bundle, { recursive: true, force: true });
+    await removeTemp(a);
+    await removeTemp(b);
+    await removeTemp(bundle);
   }
 });
 
@@ -77,6 +78,6 @@ test("board collapses unknown branch into pre-stamp history", async () => {
     assert.doesNotMatch(html, /class="branch-name">\(unknown\)/);
   } finally {
     delete process.env.ROOMS_BRANCH;
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });

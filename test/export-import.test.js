@@ -1,4 +1,4 @@
-import { mkdtemp, rm, access, writeFile, symlink, readFile, lstat } from "node:fs/promises";
+import { mkdtemp, access, writeFile, symlink, readFile, lstat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,6 +15,7 @@ import {
   roomPaths,
 } from "../src/store.js";
 import { boardProjectName } from "../src/board.js";
+import { removeTemp } from "./temp-dir.js";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const cli = join(root, "src", "cli.js");
@@ -45,8 +46,8 @@ test("cli export-room and import-room work", async () => {
     assert.match(imp, /imported/);
     await access(join(b, ".room", "board.html"));
   } finally {
-    await rm(a, { recursive: true, force: true });
-    await rm(b, { recursive: true, force: true });
+    await removeTemp(a);
+    await removeTemp(b);
   }
 });
 
@@ -101,8 +102,8 @@ test("import refuses symlink board.html escape (never tree-copies board)", async
     }
     assert.equal(pwnInRoom, false);
   } finally {
-    await rm(bundle, { recursive: true, force: true });
-    await rm(project, { recursive: true, force: true });
+    await removeTemp(bundle);
+    await removeTemp(project);
   }
 });
 
@@ -138,8 +139,8 @@ test("import/merge refuse symlink events.jsonl (no /etc/passwd-style read)", asy
       /symlink|regular file/i,
     );
   } finally {
-    await rm(bundle, { recursive: true, force: true });
-    await rm(project, { recursive: true, force: true });
+    await removeTemp(bundle);
+    await removeTemp(project);
   }
 });
 
@@ -181,7 +182,7 @@ test("readEvents soft-skips bad JSONL lines and keeps good events", async () => 
       ["keep-me", "also-keep"],
     );
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });
 
@@ -201,7 +202,7 @@ test("appendEvent ignores attacker-supplied id/at in payload", async () => {
     assert.ok(Date.parse(record.at) >= before - 1000);
     assert.match(record.id, /^[a-f0-9]+$/i);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });
 
@@ -223,6 +224,6 @@ test("empty board shows Nothing posted yet banner; title uses Rooms · name", as
     assert.equal(boardProjectName({ name: "untitled" }, dir), basename(dir));
     assert.equal(boardProjectName(meta, dir), "Homework");
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });

@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
@@ -7,6 +7,7 @@ import { dirname } from "node:path";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { initRoom, joinRoom, postNote, readEvents, roomPaths } from "../src/store.js";
+import { removeTemp } from "./temp-dir.js";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const cli = join(root, "src", "cli.js");
@@ -30,7 +31,7 @@ test("init writes local room, gitignore, and offline board", async () => {
     const gi = await readFile(join(dir, ".gitignore"), "utf8");
     assert.match(gi, /^\.room\/$/m);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });
 
@@ -42,7 +43,7 @@ test("share mode does not gitignore and writes a room README", async () => {
     const readme = await readFile(join(dir, ".room", "README.md"), "utf8");
     assert.match(readme, /committed/i);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });
 
@@ -54,7 +55,7 @@ test("join matches code; rejects a different code", async () => {
     assert.equal(again.created, false);
     await assert.rejects(() => joinRoom({ cwd: dir, code: "XXXXXX" }), /not XXXXXX/);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });
 
@@ -72,7 +73,7 @@ test("post, review, approve, diff, export", async () => {
     assert.match(html, /data-tone="approved"/);
     assert.doesNotMatch(html, /fonts\.googleapis/);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });
 
@@ -90,7 +91,7 @@ test("index finds rooms in sibling project folders", async () => {
     assert.equal(rooms.length, 2);
     assert.deepEqual(rooms.map((r) => r.name).sort(), ["alpha", "beta"]);
   } finally {
-    await rm(parent, { recursive: true, force: true });
+    await removeTemp(parent);
   }
 });
 
@@ -102,7 +103,7 @@ test("cli whoami and status in a room", async () => {
     assert.match(out, /network {2}off/);
     assert.match(out, /cli/);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });
 
@@ -220,9 +221,9 @@ test("two devices stamp distinct deviceId and both appear on the board", async (
     assert.match(html, /files stay in this folder/);
     assert.doesNotMatch(html, /Vinci|assurance|Control Room|harness|governed/i);
   } finally {
-    await rm(dir, { recursive: true, force: true });
-    await rm(homeA, { recursive: true, force: true });
-    await rm(homeB, { recursive: true, force: true });
+    await removeTemp(dir);
+    await removeTemp(homeA);
+    await removeTemp(homeB);
   }
 });
 
@@ -240,8 +241,8 @@ test("whoami prints deviceId", async () => {
     assert.match(out, /actor\s+Casey/);
     assert.match(out, /deviceId\s+devcasey/);
   } finally {
-    await rm(dir, { recursive: true, force: true });
-    await rm(home, { recursive: true, force: true });
+    await removeTemp(dir);
+    await removeTemp(home);
   }
 });
 

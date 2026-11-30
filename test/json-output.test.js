@@ -4,7 +4,7 @@
 // is the exact misuse the text output spends four sentences refusing. A caveat that exists only in
 // the terminal does not survive contact with the surface most likely to misquote it.
 
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,6 +13,7 @@ import { promisify } from "node:util";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildReport, reportToJson, FLOOR_NOTE } from "../src/report.js";
+import { removeTemp } from "./temp-dir.js";
 
 const run = promisify(execFile);
 const CLAUDE = "Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>";
@@ -31,7 +32,7 @@ async function repo(fn) {
   try {
     await fn({ dir, git, commit });
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 }
 

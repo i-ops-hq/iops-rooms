@@ -1,4 +1,4 @@
-import { mkdtemp, rm, readFile, stat, appendFile, mkdir, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, stat, appendFile, mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -23,6 +23,7 @@ import {
 } from "../src/identity.js";
 import { initRoom, postNote, mergeRoomBundle, roomPaths, readEvents } from "../src/store.js";
 import { writeBoard } from "../src/board.js";
+import { removeTemp } from "./temp-dir.js";
 
 async function withRoomsHome(fn) {
   const home = await mkdtemp(join(tmpdir(), "iops-rooms-id-"));
@@ -42,7 +43,7 @@ async function withRoomsHome(fn) {
     else process.env.ROOMS_ACTOR = prevActor;
     if (prevDevice === undefined) delete process.env.ROOMS_DEVICE_ID;
     else process.env.ROOMS_DEVICE_ID = prevDevice;
-    await rm(home, { recursive: true, force: true });
+    await removeTemp(home);
   }
 }
 
@@ -153,7 +154,7 @@ test("board shows verified badge when stamped", async () => {
       assert.equal(note.github.login, "badge-user");
       assert.equal(verifyEventIdentity(note).ok, true);
     } finally {
-      await rm(dir, { recursive: true, force: true });
+      await removeTemp(dir);
     }
   });
 });
@@ -197,9 +198,9 @@ test("sync-merge warns on claimed github without valid sig (warn-only)", async (
       const events = await readEvents(b);
       assert.ok(events.some((e) => e.id === "forged-github-1"));
     } finally {
-      await rm(a, { recursive: true, force: true });
-      await rm(b, { recursive: true, force: true });
-      await rm(bundle, { recursive: true, force: true });
+      await removeTemp(a);
+      await removeTemp(b);
+      await removeTemp(bundle);
     }
   });
 });
@@ -290,7 +291,7 @@ test("solo unsigned stamps quiet — no amber unverified badge", async () => {
       assert.doesNotMatch(html, /class="verify-badge"[^>]*data-verify="unverified"/);
       assert.doesNotMatch(html, /class="verify-badge"[^>]*>unverified</);
     } finally {
-      await rm(dir, { recursive: true, force: true });
+      await removeTemp(dir);
     }
   });
 });
@@ -321,7 +322,7 @@ test("claimed github without sig shows amber unverified", async () => {
       assert.match(html, />unverified</);
       assert.match(html, /Signed locally as @|claims @not-really without a valid signature/);
     } finally {
-      await rm(dir, { recursive: true, force: true });
+      await removeTemp(dir);
     }
   });
 });
@@ -340,7 +341,7 @@ test("verified hover tip is honest about local-only check", async () => {
       // timeline ✓ chip must not use native title (double-tip)
       assert.doesNotMatch(html, /class="tl-verify"[^>]*title=/);
     } finally {
-      await rm(dir, { recursive: true, force: true });
+      await removeTemp(dir);
     }
   });
 });
@@ -361,7 +362,7 @@ test("env override still amber unverified on board", async () => {
       const html = await readFile(roomPaths(dir).board, "utf8");
       assert.match(html, /data-verify="unverified"/);
     } finally {
-      await rm(dir, { recursive: true, force: true });
+      await removeTemp(dir);
     }
   });
 });
@@ -530,7 +531,7 @@ test("board shows verified badge for gitlab stamp", async () => {
       assert.equal(note.gitlab.username, "badge-gl");
       assert.equal(verifyEventIdentity(note).ok, true);
     } finally {
-      await rm(dir, { recursive: true, force: true });
+      await removeTemp(dir);
     }
   });
 });
@@ -573,9 +574,9 @@ test("sync-merge warns on claimed gitlab without valid sig (warn-only)", async (
       const events = await readEvents(b);
       assert.ok(events.some((e) => e.id === "forged-gitlab-1"));
     } finally {
-      await rm(a, { recursive: true, force: true });
-      await rm(b, { recursive: true, force: true });
-      await rm(bundle, { recursive: true, force: true });
+      await removeTemp(a);
+      await removeTemp(b);
+      await removeTemp(bundle);
     }
   });
 });

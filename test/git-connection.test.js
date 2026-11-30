@@ -8,11 +8,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { readGitSnapshot, sanitizeRemote } from "../src/git-info.js";
+import { removeTemp } from "./temp-dir.js";
 
 const exec = promisify(execFile);
 // -c on every call: a CI runner has no user.name, and configuring it globally would be this test
@@ -35,7 +36,7 @@ async function withRepos(fn) {
     await exec("git", ["clone", origin, work]);
     await fn({ root, origin, work });
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTemp(root);
   }
 }
 
@@ -99,7 +100,7 @@ test("a repo with no remote says so rather than reporting an empty one", async (
     assert.equal(s.ahead, null, "null, not 0 — there is nothing to compare against");
     assert.equal(s.behind, null);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });
 
@@ -147,6 +148,6 @@ test("a folder that is not a checkout is reported as one, and never throws", asy
     assert.match(s.note, /Not a git checkout/);
   } finally {
     if (prev !== undefined) process.env.ROOMS_BRANCH = prev;
-    await rm(dir, { recursive: true, force: true });
+    await removeTemp(dir);
   }
 });

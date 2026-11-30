@@ -8,13 +8,14 @@
 // These drive the real CLI rather than the module, because the real CLI is what the finding used
 // and what git hooks and scripts call.
 
-import { mkdtemp, rm, writeFile, mkdir, readFile } from "node:fs/promises";
+import { mkdtemp, writeFile, mkdir, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import assert from "node:assert/strict";
+import { removeTemp } from "./temp-dir.js";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const cli = join(root, "src", "cli.js");
@@ -42,7 +43,7 @@ async function withProject(fn) {
     await runCli(project, ["init", "--name", "confine"]);
     await fn({ base, project });
   } finally {
-    await rm(base, { recursive: true, force: true });
+    await removeTemp(base);
   }
 }
 
@@ -132,7 +133,7 @@ test("an ancestor directory named credentials does not refuse the whole project"
     assert.equal(r.code, 0, r.err);
     assert.equal((await diffEvents(project)).length, 1);
   } finally {
-    await rm(base, { recursive: true, force: true });
+    await removeTemp(base);
   }
 });
 
