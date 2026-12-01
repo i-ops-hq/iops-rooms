@@ -11,8 +11,9 @@
 [![platforms](https://img.shields.io/badge/macOS%20%C2%B7%20Linux%20%C2%B7%20Windows-tested-0b7285)](.github/workflows/tests.yml)
 [![dependencies](https://img.shields.io/badge/runtime%20deps-0-0b7285)](package.json)
 
-*One of the layers of [I-Ops](https://i-ops.dev), open sourced — the **share and observe** layer.
-Not runtime control, not assurance; those are separate products.*
+*One layer of [Vinci](https://i-ops.dev), the I-Ops runtime, published on its own — the
+**share and observe** layer. Vinci is the product; this is the part of it whose claim you can check
+without installing the rest.*
 
 **Status: early / in testing.** The spine (local events → team/org projections → dash) is
 shipped and dogfooded, but the product is still settling. **Collaborators and suggestions are
@@ -720,12 +721,17 @@ agents appear when they post through MCP, and git hooks are opt-in.
 
 ## About
 
-Rooms is one working layer of **[I-Ops](https://i-ops.dev)**, open sourced.
+Rooms is one working layer of **[Vinci](https://i-ops.dev)**, the I-Ops runtime, open sourced.
 
-I-Ops is a desktop application for making AI workers finish real tasks correctly. Rooms is the part
+Vinci is a desktop application for making AI workers finish real tasks correctly. Rooms is the part
 that answers *who is doing what, and which agent did it* — and it was **built from scratch for this
 repository**, not carved out of the product. Nothing here is a stripped-down copy of something
-closed; it is a small tool that stands on its own, and you can read all 4,000 lines of it.
+closed; it is a small tool that stands on its own, and you can read all of it.
+
+The other layers are published the same way and each stands alone:
+[assurance](https://github.com/i-ops-hq/assurance) reads what an agent session actually did, and
+[rollcall](https://github.com/i-ops-hq/iops-rollcall) says what AI processes are running on a
+machine right now.
 
 **Still in testing; collaboration welcome.** If you try it and something is confusing, wrong, or
 missing — or if you have read the code and disagree with a decision in it — please say so. Open an
