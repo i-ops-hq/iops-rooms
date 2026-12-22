@@ -72,8 +72,8 @@ a check of your own with `comment: false`.
 
 - **How much of the branch an AI wrote.** It counts commits that *recorded* an agent. Every share is
   a floor, and on most repositories a very low one.
-- **Anything about a commit with no trailer.** Cursor and Copilot generally write none, so their
-  work is invisible here and the comment says so.
+- **Anything about a commit with no trailer.** Whether an agent writes one depends on the tool, its
+  mode and its settings, so an agent's work without one is invisible here, and the comment says so.
 - **Whether the code is any good.** It reads `git log`.
 
 ## The version is pinned, not floated

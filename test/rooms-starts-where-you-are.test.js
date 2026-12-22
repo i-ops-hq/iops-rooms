@@ -6,7 +6,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFile, spawn } from "node:child_process";
-import { mkdir, mkdtemp, readdir, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -183,5 +183,24 @@ test("rooms help still lists every command", async () => {
     ]) {
       assert.ok(r.out.includes(line), `${line} is in rooms help`);
     }
+  });
+});
+
+test("a stranger who types `rooms` is told what Rooms is for, in the README's own words", async () => {
+  // The menu used to be commands and nothing else; `rooms help` said what the tool was and the bare
+  // screen, which is the one most people see first, did not. The sentence is the README's opening
+  // line, read from the README here so the two cannot drift apart.
+  const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
+  const opening = readme.match(/^\*\*(See who built your project[^\n]*)\*\*$/m);
+  assert.ok(opening, "the README opens with its one-line purpose");
+  await scratch(async (dir) => {
+    const web = join(dir, "web");
+    await repo(web, "https://github.com/acme/web.git");
+    const r = await run(web, []);
+    assert.equal(r.code, 0, r.err);
+    const lines = r.out.split("\n");
+    assert.equal(lines[2], opening[1], `the third line is the README's opening:\n${r.out}`);
+    assert.equal(lines[1], "", "set apart from the header");
+    assert.equal(lines[3], "", "and from the commands");
   });
 });

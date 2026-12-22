@@ -52,9 +52,9 @@ i-ops-hq/iops-rooms · last 90d
   Cursor              1  █░░░░░░░░░░░░░░░░░░░░░   2%
   no agent recorded  68  ███████████░░░░░░░░░░░  49%
 
-"no agent recorded" is not "no agent used". Cursor and Copilot often write
-no Co-Authored-By trailer, so a plain commit only means none was recorded.
-Every share here is a floor.
+"no agent recorded" is not "no agent used". Whether an agent writes a
+Co-Authored-By trailer depends on the tool, its mode and its settings, so a
+plain commit only means none was recorded. Every share here is a floor.
 
 Configured for: Cursor (.cursor/).
 A config file says a tool was set up here, never that it was used — and
@@ -84,9 +84,9 @@ anthropics/anthropic-sdk-python · last 3650d
 
 Reading the newest 500 of 1423 commits in this window.
 
-"no agent recorded" is not "no agent used". Cursor and Copilot often write
-no Co-Authored-By trailer, so a plain commit only means none was recorded.
-Every share here is a floor.
+"no agent recorded" is not "no agent used". Whether an agent writes a
+Co-Authored-By trailer depends on the tool, its mode and its settings, so a
+plain commit only means none was recorded. Every share here is a floor.
 
 Configured for: Claude Code (CLAUDE.md).
 A config file says a tool was set up here, never that it was used — and
@@ -116,7 +116,9 @@ you, not one of the same name at the root.
 On a branch other than the default one, `rooms week`, `rooms badge` and the board read the default
 branch's history: `origin/main` as your last `git fetch` left it, or your own `main` without a
 remote. Rooms never switches your checkout. A last line says what your branch adds, and `rooms
-branch` shows those commits. Reports and the board name the project as its remote does, `owner/repo`.
+branch` shows those commits, counted against the same ref and naming it, so the two never disagree;
+`rooms branch main` compares against your own `main` instead. Reports and the board name the project
+as its remote does, `owner/repo`.
 
 Not sure where to start? Type `rooms` on its own, in any folder: it says what it found there, a
 project on some branch, a folder without git, or a folder of projects, and the few commands that
@@ -128,9 +130,10 @@ fit. `rooms help` lists them all.
 
 <p align="center"><em>This one is real, generated from this repository by <code>rooms badge</code>.</em></p>
 
-**`no agent recorded` is not `no agent used`.** Cursor and Copilot often write no
-`Co-Authored-By` trailer at all, so a plain commit only means none was recorded. Every share here is
-a **floor**, never a measurement of how much of your code an AI wrote — and unlike a vendor
+**`no agent recorded` is not `no agent used`.** Whether an agent writes a `Co-Authored-By` trailer
+depends on the tool, its mode and its settings, and Claude Code's can be switched off
+(`attribution.commit`), so a plain commit only means none was recorded. Every share here is a
+**floor**, never a measurement of how much of your code an AI wrote — and unlike a vendor
 dashboard, it is blind to which vendor you use.
 
 **A trailer this tool does not recognise gets its own row** rather than being folded into
@@ -617,7 +620,7 @@ Each person's posts carry their own name, tool and device, so the board shows wh
 Agents post as they work, through MCP. One command wires it up:
 
 ```bash
-npx -y iops-rooms@0.13.3 mcp install
+npx -y iops-rooms@0.13.4 mcp install
 ```
 
 That writes `.cursor/mcp.json`, `.claude/`, and a Codex entry, keeping any MCP servers you already
@@ -630,7 +633,7 @@ Pin the version. Do not use `@latest` — an MCP server is a program you are let
 Manual wiring, if you prefer:
 
 ```json
-{ "mcpServers": { "iops-rooms": { "command": "npx", "args": ["-y", "iops-rooms@0.13.3", "mcp"] } } }
+{ "mcpServers": { "iops-rooms": { "command": "npx", "args": ["-y", "iops-rooms@0.13.4", "mcp"] } } }
 ```
 
 ## Commands
@@ -685,7 +688,7 @@ honest floors (unrecorded work stays blank), and occasional patch releases as do
 
 Ways to help:
 
-- Run it on a real project (`npx -y iops-rooms@0.13.3` or `npm i -g iops-rooms@0.13.3`) and open an
+- Run it on a real project (`npx -y iops-rooms@0.13.4` or `npm i -g iops-rooms@0.13.4`) and open an
   issue when something looks wrong, confusing, or missing.
 - Send a PR for docs, tests, or a small scoped fix.
 - Review [SECURITY.md](SECURITY.md) and say if a boundary should be tighter.

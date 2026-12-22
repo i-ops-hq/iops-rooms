@@ -146,6 +146,10 @@ test("the floor note travels with every surface that prints a percentage", async
       wrap(FLOOR_NOTE).split("\n").every((l) => l.length <= 76),
       "the note is wrapped to a terminal width",
     );
+    // It names no tool as one that writes no trailer: a repository's own history can refute that
+    // (this one has a Cursor trailer), and a sentence about honesty cannot be the thing that is wrong.
+    assert.doesNotMatch(FLOOR_NOTE, /Cursor|Copilot|Claude|Codex/);
+    assert.match(FLOOR_NOTE, /depends on the tool, its mode and its settings/);
   });
 });
 

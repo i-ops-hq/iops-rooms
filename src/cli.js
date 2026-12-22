@@ -120,8 +120,8 @@ a command typed in packages/web/src is about the whole repo, and the room lives 
 its root.
 
 Attribution comes from the Co-Authored-By trailers agents write themselves.
-"no agent recorded" is not "no agent used" — Cursor and Copilot often write
-no trailer, so every share is a floor, never a measurement.
+"no agent recorded" is not "no agent used" — whether an agent writes a trailer
+depends on the tool, its mode and its settings, so every share is a floor.
 
 One .room/ per project. Other AI windows are not scanned.
 The attribution above needs nothing installed. Room posts from Cursor, Claude Code
@@ -1489,7 +1489,7 @@ async function main() {
       let away = null;
       if (hist.away) {
         const mine = await buildReport(dir, { range: `${hist.ref}..HEAD`, paths, exclude });
-        if (mine.ok) away = { branch: hist.current, base: hist.base, report: mine };
+        if (mine.ok) away = { branch: hist.current, base: hist.base, ref: hist.label, report: mine };
       }
       // An empty window says how old the newest commit is and which window reaches it. Prose only;
       // --json is unchanged.
@@ -1504,12 +1504,14 @@ async function main() {
       const { weekOverWeek, awayToJson } = await import("./report.js");
       if (argv.json) return asJson(r, { name, window: `last ${since}`, checkout, history: away ? awayToJson(away, { ref: hist.label }) : null });
       const delta = argv.since ? null : weekOverWeek(r, await buildReport(dir, { since: "14d", paths, exclude, range }));
-      process.stdout.write(formatWeek(r, { name, window: `last ${since}`, delta, newest, checkout, reading: hist.away ? hist.base : "", away }));
+      process.stdout.write(formatWeek(r, { name, window: `last ${since}`, delta, newest, checkout, reading: hist.away ? hist.label : "", away }));
       return;
     }
 
     if (cmd === "branch") {
-      const base = rest[0] || (await defaultBase(dir));
+      // Unnamed, the base is the one `week` reads: origin's copy of the default branch when this
+      // clone has one, since a local main can lag it, and the output names the ref it compared.
+      const base = rest[0] || (hist.away ? hist.label : await defaultBase(dir));
       if (!base) {
         if (argv.json) return refuseJson("no default branch to compare against; name one", 1);
         process.stderr.write("no default branch to compare against — name one: rooms branch main\n");

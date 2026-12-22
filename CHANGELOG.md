@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.13.4
+
+### The board opens with what is happening, not how to set it up
+
+The board's first screen was setup: that Cursor, Claude Code and Codex post through MCP, the
+`rooms team join` and `rooms join <code>` commands, and, between the week and the branches, a
+paragraph about what the opt-in log does not see. The counts a board exists for sat below it.
+
+It now opens with the title, one line saying what it is, the counts and the week, then the
+branches and the events. The setup moved, unchanged, into one closed section at the end, "How this
+room works, and what it does not do": the MCP line, how teammates and your other machines join, and
+the opt-in note, including "Other apps and folders are not watched."
+
+### `rooms branch` counts against the same main as `rooms week`
+
+On a branch, `rooms week` and bare `rooms` counted what the branch adds against `origin/main`, and
+`rooms branch` counted against the local `main`. In a clone whose own `main` had not been pulled,
+the two disagreed about the same branch: 1 commit not in main, and 3. `rooms branch` now uses the
+ref `week` reads, and all three name it, `origin/main` when that is what was read. A base you name,
+`rooms branch main`, is still the one compared. `--json` is unchanged.
+
+### The floor sentence no longer says Cursor and Copilot write no trailer
+
+Every report ends with why "no agent recorded" is not "no agent used". It said Cursor and Copilot
+often write no Co-Authored-By trailer, while this repository's own history has a commit with a
+Cursor trailer. It now says what holds for every tool: whether an agent writes one depends on the
+tool, its mode and its settings. The README adds that Claude Code's can be switched off
+(`attribution.commit`).
+
+### The README no longer gives a size
+
+It said "you can read all 4,000 lines of it". The tracked JavaScript is about eight times that. It
+now gives no size, and says only what stays true: it stands on its own and all of it is here to read.
+
+### Bare `rooms` says what Rooms is for
+
+Typing `rooms` in a project listed five commands and never said what the tool was; only
+`rooms help` did. The screen now puts the README's opening line under the header: who built the
+project and which AI helped, and sharing a team's status and AI setups through your own GitHub. A
+test reads the line from the README, so the two cannot say different things.
+
 ## 0.13.3
 
 ### Setup catalog words are scanned for secrets
