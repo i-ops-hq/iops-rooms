@@ -10,6 +10,8 @@ const row = (command, what) => ({ command, what });
 /** A folder name as a shell reads it: quoted only when it has to be. */
 const shellWord = (name) => (/^[\w./-]+$/.test(name) ? name : `'${name.replace(/'/g, "'\\''")}'`);
 const UNREADABLE = new Set(["git-missing", "git-refused", "git-failed"]);
+/** What Rooms is for. The README opens with this sentence. */
+export const TAGLINE = "See who built your project and which AI helped. Share your team's status and AI setups through your own GitHub.";
 
 export async function startScreen(cwd) {
   const g = await import("./git-info.js");
@@ -44,6 +46,10 @@ export async function startScreen(cwd) {
     } else {
       out.push(`Rooms · ${name}, on ${where}\n\n`);
     }
+    // What it is for, before the commands: a stranger who typed `rooms` once reads this line first.
+    // The README's opening line says the same thing; test/rooms-starts-where-you-are.test.js holds
+    // the two together.
+    out.push(`${TAGLINE}\n\n`);
     out.push(row("rooms week", hist.away ? `who built it this week, and which AI helped, read from ${hist.label}` : "who built it this week, and which AI helped"));
     out.push(row("rooms episode", "session → edits → packages → commits on this machine"));
     if (hist.away) out.push(row("rooms branch", "what this branch adds, and which AI helped"));

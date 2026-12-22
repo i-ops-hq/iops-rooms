@@ -34,6 +34,13 @@ tool, its mode and its settings. The README adds that Claude Code's can be switc
 It said "you can read all 4,000 lines of it". The tracked JavaScript is about eight times that. It
 now gives no size, and says only what stays true: it stands on its own and all of it is here to read.
 
+### Bare `rooms` says what Rooms is for
+
+Typing `rooms` in a project listed five commands and never said what the tool was; only
+`rooms help` did. The screen now puts the README's opening line under the header: who built the
+project and which AI helped, and sharing a team's status and AI setups through your own GitHub. A
+test reads the line from the README, so the two cannot say different things.
+
 ## 0.13.3
 
 ### Setup catalog words are scanned for secrets
